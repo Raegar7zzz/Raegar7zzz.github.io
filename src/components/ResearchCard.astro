@@ -1,0 +1,17 @@
+---
+import type { ResearchEntry } from '../data/research';
+import ActionLinks from './ActionLinks.astro';
+interface Props { entry: ResearchEntry }
+const { entry } = Astro.props;
+---
+<article class="research-card">
+  {entry.status && <span class="research-card__eyebrow">{entry.status}</span>}
+  <h3 class="research-card__title">{entry.title}</h3>
+  <p class="research-card__meta">{entry.meta}</p>
+  <div class="research-card__body">
+    {entry.paragraphs.map((p) => <p set:html={p} />)}
+  </div>
+  {entry.links && entry.links.length > 0 && (
+    <div class="research-card__links"><ActionLinks links={entry.links} /></div>
+  )}
+</article>

@@ -1,0 +1,155 @@
+---
+// Collection covers (2×2) + tabs + uncropped two-column grid + full-screen lightbox.
+// All photos are rendered at build time; the script only switches views and drives the lightbox.
+import { Image, getImage } from 'astro:assets';
+import { getCollections } from '../lib/photos';
+
+const collections = getCollections();
+const total = collections.reduce((n, c) => n + c.photos.length, 0);
+
+const views = [
+  ...collections.map((c) => ({
+    id: c.slug,
+    label: c.title,
+    count: c.photos.length,
+    title: c.title,
+    desc: `${c.description} (${c.photos.length} frames)`,
+  })),
+  {
+    id: 'all',
+    label: 'All',
+    count: total,
+    title: 'All Photographs',
+    desc: `${total} frames across ${collections.map((c) => c.title).join(', ')}.`,
+  },
+];
+
+const photos = await Promise.all(
+  collections.flatMap((c) =>
+    c.photos.map(async (p) => {
+      const { width, height } = p.image;
+      const full = await getImage({
+        src: p.image,
+        format: 'webp',
+        quality: 84,
+        ...(width >= height ? { width: Math.min(width, 2048) } : { height: Math.min(height, 2048) }),
+      });
+      const meta = [p.location, p.year].filter(Boolean).join(' · ');
+      return { ...p, full, meta };
+    }),
+  ),
+);
+---
+<div class="gallery" data-gallery>
+  <div class="collection-tabs" role="tablist" aria-label="Photo collections">
+    <button type="button" class="collection-tab is-active" role="tab" aria-selected="true" data-tab="overview">
+      <span>Collections</span><span class="collection-tab__count">{collections.length}</span>
+    </button>
+    {views.map((v) => (
+      <button
+        type="button"
+        class="collection-tab"
+        role="tab"
+        aria-selected="false"
+        data-tab={v.id}
+        data-title={v.title}
+        data-desc={v.desc}
+      >
+        <span>{v.label}</span><span class="collection-tab__count">{v.count}</span>
+      </button>
+    ))}
+  </div>
+
+  <section class="collection-grid gallery-panel" aria-label="Photography collections" data-panel="overview">
+    {collections.map((c, i) => (
+      <button
+        type="button"
+        class="collection-card"
+        data-open-collection={c.slug}
+        aria-label={`Open ${c.title} collection (${c.photos.length} photographs)`}
+      >
+        <Image
+          class="collection-card__img"
+          src={c.cover}
+          alt=""
+          widths={[560, 860, 1200]}
+          sizes="(max-width: 719px) 100vw, 520px"
+          format="webp"
+          quality={80}
+          loading={i < 2 ? 'eager' : 'lazy'}
+        />
+        <div class="collection-card__scrim" aria-hidden="true"></div>
+        <div class="collection-card__content">
+          <h2 class="collection-card__title">{c.title}</h2>
+          <div class="collection-card__meta">
+            <span>{c.description}</span>
+            <span class="collection-card__count">{c.photos.length} frames →</span>
+          </div>
+        </div>
+      </button>
+    ))}
+  </section>
+
+  <div class="gallery-panel" data-panel="photos" hidden>
+    <div class="collection-header">
+      <div>
+        <h2 class="collection-header__title" data-view-title>All Photographs</h2>
+        <p class="collection-header__desc" data-view-desc></p>
+      </div>
+      <button type="button" class="collection-back-btn" data-tab="overview">← All collections</button>
+    </div>
+
+    <section class="photo-grid" aria-label="Photographs">
+      {photos.map((p) => (
+        <figure
+          class:list={['photo-card', { 'photo-card--span-2': p.span === 2 }]}
+          data-collection={p.collection}
+        >
+          <button
+            type="button"
+            class="photo-card__trigger"
+            aria-label={`View ${p.alt} full frame`}
+            data-full={p.full.src}
+            data-full-w={p.full.attributes.width}
+            data-full-h={p.full.attributes.height}
+            data-alt={p.alt}
+            data-collection-title={p.collectionTitle}
+            data-caption={p.caption}
+            data-meta={p.meta || undefined}
+            data-original={p.originalUrl}
+          >
+            <div class="photo-real">
+              <Image
+                src={p.image}
+                alt={p.alt}
+                widths={p.span === 2 ? [720, 1100, 1600, 2120] : [520, 800, 1100]}
+                sizes={p.span === 2 ? '(max-width: 719px) 100vw, 1060px' : '(max-width: 719px) 100vw, 520px'}
+                format="webp"
+                quality={80}
+                loading="lazy"
+              />
+            </div>
+          </button>
+          {(p.caption || p.meta) && (
+            <figcaption class="photo-card__caption">
+              <span>{p.caption}</span>
+              {p.meta && <span class="photo-card__caption-meta">{p.meta}</span>}
+            </figcaption>
+          )}
+        </figure>
+      ))}
+    </section>
+  </div>
+
+  <noscript>
+    <style>
+      .gallery-panel[data-panel='photos'] { display: block !important; }
+      .collection-tabs, .collection-back-btn { display: none !important; }
+    </style>
+  </noscript>
+</div>
+
+<script>
+  import { initGallery } from '../scripts/gallery';
+  document.addEventListener('astro:page-load', initGallery);
+</script>

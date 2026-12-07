@@ -1,0 +1,53 @@
+---
+// Left profile card. Sticky on desktop; on phones it becomes a compact horizontal card,
+// or is hidden entirely when `hideOnMobile` is set (Research page).
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
+import { profile, socialLinks } from '../data/profile';
+import SocialIcon from './SocialIcon.astro';
+
+interface Props { hideOnMobile?: boolean }
+const { hideOnMobile = false } = Astro.props;
+const isWeb = (href: string) => /^https?:\/\//.test(href);
+---
+<aside
+  class:list={['profile-sidebar', { 'profile-sidebar--hide-mobile': hideOnMobile }]}
+  aria-label="Profile summary and links"
+>
+  <div class="profile-photo profile-photo--real">
+    <Image
+      src={avatar}
+      alt={profile.avatarAlt}
+      widths={[184, 420]}
+      sizes="(max-width: 820px) 92px, 210px"
+      format="webp"
+      quality={82}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+
+  <div class="profile-identity">
+    <p class="profile-identity__name">{profile.firstName} {profile.lastName}</p>
+    <p class="profile-identity__role">
+      {profile.roleLines.map((line, i) => (<>{i > 0 && <br />}{line}</>))}
+    </p>
+    <p class="profile-identity__loc">{profile.location}</p>
+  </div>
+
+  <ul class="profile-links" aria-label="Contact and profiles">
+    {socialLinks.map((link) => (
+      <li class="profile-links__item">
+        <a
+          href={link.href}
+          target={isWeb(link.href) ? '_blank' : undefined}
+          rel={isWeb(link.href) ? 'noopener noreferrer' : undefined}
+          data-astro-reload={link.icon === 'cv' ? true : undefined}
+        >
+          <SocialIcon name={link.icon} />
+          <span>{link.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>

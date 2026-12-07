@@ -1,0 +1,22 @@
+---
+// Two-column layout with the sticky profile card on the left.
+// Used by About and Research; reuse it for any future page (Projects, Blog, …).
+import BaseLayout, { type FooterLink } from './BaseLayout.astro';
+import SidebarProfile from '../components/SidebarProfile.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  hideSidebarOnMobile?: boolean;
+  footerLinks?: FooterLink[];
+}
+const { hideSidebarOnMobile = false, ...rest } = Astro.props;
+---
+<BaseLayout {...rest}>
+  <div class="container profile-layout">
+    <SidebarProfile hideOnMobile={hideSidebarOnMobile} />
+    <div class="content-column">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

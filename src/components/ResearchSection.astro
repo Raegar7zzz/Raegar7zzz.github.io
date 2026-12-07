@@ -1,0 +1,11 @@
+---
+import { research, researchSection } from '../data/research';
+import ResearchCard from './ResearchCard.astro';
+---
+<section id="research" class="content-section" aria-labelledby="research-heading">
+  <h2 id="research-heading" class="section-heading">
+    <span>{researchSection.heading}</span>
+    {researchSection.subheading && <span class="section-heading__sub">{researchSection.subheading}</span>}
+  </h2>
+  {research.map((entry) => <ResearchCard entry={entry} />)}
+</section>

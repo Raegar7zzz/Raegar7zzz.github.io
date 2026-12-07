@@ -1,0 +1,47 @@
+---
+// About page: bio, optional News, Experience, Education. Content lives in src/data/.
+import ProfileLayout from '../layouts/ProfileLayout.astro';
+import TimelineList from '../components/TimelineList.astro';
+import { profile } from '../data/profile';
+import { experience, education } from '../data/experience';
+import { news } from '../data/news';
+---
+<ProfileLayout
+  footerLinks={[
+    { label: 'Research & Projects →', href: '/research/' },
+    { label: 'Photography →', href: '/photography/' },
+  ]}
+>
+  <section class="content-section" aria-labelledby="about-heading">
+    <h1 id="about-heading" class="page-heading">
+      {profile.firstName} <span class="page-heading__light">{profile.lastName}</span>
+    </h1>
+    {profile.about.map((p, i) => (
+      <p class:list={['page-lead', { 'page-lead--muted': i > 0 }]} set:html={p} />
+    ))}
+  </section>
+
+  {news.length > 0 && (
+    <section id="news" class="content-section" aria-labelledby="news-heading">
+      <h2 id="news-heading" class="section-heading"><span>News</span></h2>
+      <ul class="news-list">
+        {news.map((item) => (
+          <li class="news-item">
+            <span class="timeline-item__date">{item.date}</span>
+            <span set:html={item.text} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section id="experience" class="content-section" aria-labelledby="experience-heading">
+    <h2 id="experience-heading" class="section-heading"><span>Experience</span></h2>
+    <TimelineList items={experience} />
+  </section>
+
+  <section id="education" class="content-section" aria-labelledby="education-heading">
+    <h2 id="education-heading" class="section-heading"><span>Education</span></h2>
+    <TimelineList items={education} compact />
+  </section>
+</ProfileLayout>

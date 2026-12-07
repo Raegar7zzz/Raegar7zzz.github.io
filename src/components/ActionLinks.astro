@@ -1,0 +1,18 @@
+---
+// Row of outlined buttons (Code, Report, …). External links open in a new tab.
+interface Props { links: { label: string; href: string }[] }
+const { links } = Astro.props;
+const isWeb = (href: string) => /^https?:\/\//.test(href);
+---
+{links.length > 0 && (
+  <div class="action-row">
+    {links.map((l) => (
+      <a
+        class="action-btn"
+        href={l.href}
+        target={isWeb(l.href) ? '_blank' : undefined}
+        rel={isWeb(l.href) ? 'noopener noreferrer' : undefined}
+      >{l.label}{isWeb(l.href) && <span class="ext-arrow" aria-hidden="true">↗</span>}</a>
+    ))}
+  </div>
+)}

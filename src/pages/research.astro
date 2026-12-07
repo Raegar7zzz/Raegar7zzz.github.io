@@ -1,0 +1,28 @@
+---
+// Research & Projects. To give Projects its own page later: create src/pages/projects.astro
+// with ProfileLayout + <ProjectsSection />, remove it here, and add a nav item in src/data/site.ts.
+import ProfileLayout from '../layouts/ProfileLayout.astro';
+import ResearchSection from '../components/ResearchSection.astro';
+import ProjectsSection from '../components/ProjectsSection.astro';
+---
+<ProfileLayout
+  title="Research & Projects"
+  description="Chen Yang’s research on concurrent vector search (VecFast) and selected systems and retrieval projects."
+  hideSidebarOnMobile
+  footerLinks={[
+    { label: '← About', href: '/' },
+    { label: 'Photography →', href: '/photography/' },
+  ]}
+>
+  <header>
+    <h1 class="page-heading">Research &amp; Projects</h1>
+    <div class="page-jump-links" aria-label="On this page">
+      <span>Jump to:</span>
+      <a class="text-link" href="#research">Research</a>
+      <span aria-hidden="true">·</span>
+      <a class="text-link" href="#projects">Selected Projects</a>
+    </div>
+  </header>
+  <ResearchSection />
+  <ProjectsSection />
+</ProfileLayout>
